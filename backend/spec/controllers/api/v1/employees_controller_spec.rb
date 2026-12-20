@@ -79,11 +79,11 @@ RSpec.describe Api::V1::EmployeesController, type: :controller do
     def csv = CSV.parse(response.body)
 
     it "sends a CSV without salaries and neutralises formula cells" do
-      get :export, params: { country_code: "in" }
+      travel_to(Time.zone.local(2027, 1, 10, 12)) { get :export, params: { country_code: "in" } }
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("text/csv")
-      expect(response.headers["Content-Disposition"]).to include("employees-#{Date.current}.csv")
+      expect(response.headers["Content-Disposition"]).to include("employees-2027-01-10.csv")
       expect(csv.first).to eq(%w[employee_code first_name last_name email department designation country_code active])
       expect(csv[1]).to eq([ "E00001", "Asha", "Rao", employee.email, employee.department.name, employee.designation.name,
                              "IN", "true" ])
@@ -234,14 +234,16 @@ RSpec.describe Api::V1::EmployeesController, type: :controller do
     end
 
     it "computes a statement for the unsaved CTC and structure as of today" do
-      get :breakdown_preview, params: { id: employee.id, salary_structure_id: "5", annual_ctc: "900000" }
+      travel_to(Time.zone.local(2027, 1, 10, 12)) do
+        get :breakdown_preview, params: { id: employee.id, salary_structure_id: "5", annual_ctc: "900000" }
+      end
 
       expect(response).to have_http_status(:ok)
       expect(json).to eq("annual_ctc" => "900000.0")
       expect(controller).to have_received(:authorize).with(employee, :preview_breakdown?)
       expect(structures).to have_received(:find).with("5")
       expect(Breakdowns::Statement).to have_received(:call)
-        .with(employee:, annual_ctc: BigDecimal("900000"), structure:, date: Date.current)
+        .with(employee:, annual_ctc: BigDecimal("900000"), structure:, date: Date.new(2027, 1, 10))
     end
 
     it "uses the given effective date" do
