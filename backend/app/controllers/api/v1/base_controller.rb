@@ -38,7 +38,7 @@ module Api
       # X-Requested-With header, which a cross-site form can't set.
       def authenticate!
         @session = Session.find_live(cookies.encrypted[SESSION_COOKIE])
-        @current_user = @session&.user if @session&.user&.active?
+        @current_user = @session.user if @session&.user&.active?
         return render_error(:unauthorized, "Authentication required") unless @current_user
         return render_error(:forbidden, "Missing #{CSRF_HEADER} header") unless csrf_safe?
 
