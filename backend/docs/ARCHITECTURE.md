@@ -124,11 +124,27 @@ use an INR number format with Indian digit grouping. PDFs use the built-in Helve
 
 ## Testing strategy
 
-| Layer | Spec type | Focus |
-|---|---|---|
-| Domain | `spec/domain` (plain Ruby) | Golden cases from HR's Excel, property tests (components add up to CTC, no negative amounts), statutory edge cases |
-| Policies | `spec/policies` | Permit or forbid per role and scope |
-| Services | `spec/services` | Authorization re-check, transactions, audit entries |
-| Requests | `spec/requests` | 401/403/404/422, scope filtering on lists and exports |
-| Jobs | `spec/jobs` | Idempotency, partial failure, progress |
-| Exports | `spec/exports` | Open the generated .xlsx with `roo` and check cells, types and totals; PDF text via `pdf-reader` |
+Two suites, run separately by `bin/ci`:
+
+- **Unit suite** (`spec/` except `spec/requests`): one class per spec, no HTTP stack. It alone must reach **100% line
+  and ≥ 90% branch coverage** of `app/` (SimpleCov, enforced; `app/mailers/application_mailer.rb` is excluded as
+  unused Rails boilerplate).
+- **Integration suite** (`spec/requests`): end-to-end HTTP checks on top: 401/403/404/422, scope filtering on lists
+  and exports, cookies and audit rows. It does not count toward the coverage gate.
+
+Unit specs are **pure by layer**. In a pure layer an example fails if it runs a single SQL query (`:pure` metadata,
+set from the directory by `spec/support/pure.rb`); records are `build_stubbed` or `instance_double`s.
+
+| Layer | Spec dir | Database | Collaborators |
+|---|---|---|---|
+| Domain (payroll engine) | `spec/domain` | none (pure) | plain Ruby values |
+| Access-control matrix | `spec/lib/access_control/matrix_spec.rb` | none (pure) | constants |
+| Policies and policy scopes | `spec/policies` | none (pure) | stubbed `User#permission?`, `ScopeResolver` |
+| Serializers | `spec/serializers` | none (pure) | `build_stubbed` records |
+| Controllers | `spec/controllers` | none (pure) | authentication, `authorize`, `policy_scope` and services stubbed; params, status and JSON checked |
+| Jobs | `spec/jobs` | none (pure) | services and records stubbed; idempotency and progress checked |
+| Models | `spec/models` | test DB | validations, callbacks, scopes, constraints |
+| Services | `spec/services` | test DB | other services, jobs and `AuditLogger` stubbed where they are not the subject; transactions and re-authorization checked |
+| Scope resolver, seeder | `spec/lib/access_control` | test DB | – |
+| Requests (integration) | `spec/requests` | test DB | none stubbed |
+

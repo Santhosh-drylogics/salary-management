@@ -85,3 +85,21 @@ Still open: Finance sign-off of the FY 2026-27 statutory values (Q8 / BE-3.12), 
 | ☑ BE-5.3 | Reconciliation report .xlsx: system vs Excel per employee per component | M | BE-4.8, BE-5.2 | Differences highlighted; summary per component |
 | ☑ BE-5.4 | Security review of new endpoints (authz, IDOR on runs/entries/exports, masking), `bin/bundler-audit`, Brakeman | M | Phase 4 | Findings fixed or documented |
 | ☑ BE-5.5 | Local operations: `bin/backup` (pg_dump + storage), `bin/restore`, restore drill, log rotation | M | BE-1.3 | Restore onto an empty database reproduces a locked run's register byte-for-byte **Drill passed 2026-12-19:** backup → `DB_NAME=sa_restore_drill SKIP_STORAGE=1 bin/restore` → approved entries hash identical; lock triggers active in the restored DB. Log rotation: Rails' default `log/` files; rotate with logrotate if kept running long-term. |
+
+## Phase 6: Unit-test coverage
+
+Decisions (2026-12-20, with user): pure unit tests **mixed by layer** (no DB for domain, policies, serializers,
+controllers, jobs; test DB for models and services); the **unit suite alone** is measured; gate **100% lines,
+≥ 90% branches**; controllers get stubbed **controller specs**. Starting point: unit suite alone covers 27.0% of lines
+(whole suite 89.8%). See [ARCHITECTURE.md § Testing strategy](ARCHITECTURE.md#testing-strategy).
+
+| ID | Task | Size | Depends | Acceptance |
+|---|---|---|---|---|
+| ☑ BE-6.1 | Coverage tooling: SimpleCov (lines + branches) behind `COVERAGE=1`; `bin/ci` runs the unit suite with the gate, then `spec/requests` separately; `:pure` metadata that fails on any SQL, set by directory | S | – | Dropping one covered line below 100% fails `bin/ci`; a pure spec that queries fails |
+| ☐ BE-6.2 | Controller specs for all `Api::V1` controllers and `HealthController` (stubbed auth, policies, services) | L | BE-6.1 | Every action: success, 422 and not-found paths; `app/controllers` 100% lines |
+| ☐ BE-6.3 | Service specs: payroll runs, exports, breakdowns | L | BE-6.1 | `app/services/{payroll_runs,exports,breakdowns}` 100% lines |
+| ☐ BE-6.4 | Service specs: compensations, employees, imports, structures, statutory rule sets, tax declarations, audit logger, dashboard, settings | L | BE-6.1 | Remaining `app/services` 100% lines |
+| ☐ BE-6.5 | Pure policy specs (rewrite the DB-backed ones), serializer specs, job specs | M | BE-6.1 | `app/policies`, `app/serializers`, `app/jobs` 100% lines with zero SQL |
+| ☐ BE-6.6 | Model and domain gaps | M | BE-6.1 | `app/models`, `app/domain` 100% lines |
+| ☐ BE-6.7 | Gate on: 100% lines / ≥ 90% branches; docs and counts updated | S | BE-6.2–6.6 | `bin/ci` green with the gate enforced |
+
