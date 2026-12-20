@@ -43,7 +43,7 @@ module Payroll
       gross = projected[:taxable]
       deductions << [ "Standard deduction", [ Money.d(regime["standard_deduction"]), gross ].min ]
       deductions << [ "HRA exemption", hra_exemption(projected) ] if regime["hra_exemption"]
-      deductions << [ "Professional tax", [ projected[:pt], Money.d(2500) ].min ] if regime["professional_tax_deduction"]
+      deductions << [ "Professional tax", Money.paise([ projected[:pt], Money.d(2500) ].min) ] if regime["professional_tax_deduction"]
       deductions.concat(declared_deductions(regime, projected))
       deductions.reject! { |_, amount| amount.zero? }
 

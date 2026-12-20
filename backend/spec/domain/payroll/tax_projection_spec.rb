@@ -71,6 +71,13 @@ RSpec.describe Payroll::TaxProjection do
       expect(deduction(r, "Professional tax")).to eq(2400)
     end
 
+    it "keeps professional tax a whole paise amount when a yearly figure is spread over months" do
+      spread = month.merge(pt: Payroll::Money.d(2500) / 12)
+      r = described_class.call(rules:, regime: "old", declaration: {}, months_remaining: 12, ytd: {},
+                               current: spread, future_monthly: spread)
+      expect(deduction(r, "Professional tax").to_s("F")).to eq("2500.0")
+    end
+
     it "caps 80C including PF" do
       expect(deduction(project(declaration: { items: { "80C" => 150_000 } }), "80C")).to eq(150_000)
     end
