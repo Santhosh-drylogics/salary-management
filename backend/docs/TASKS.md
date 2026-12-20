@@ -13,9 +13,10 @@ Status: ☐ todo · ◐ in progress · ☑ done
 deny · ☑ IDOR-safe lookups · ☑ services re-authorize · ☑ audit log · ☑ sessions and `/me` (JWT, replaced by cookie sessions in BE-1.6) · ☑ Docker image ·
 ☑ 114 specs
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
-Phases 1–5 are built: **194 specs green**, `bin/ci` passes (RSpec, RuboCop, bundler-audit, Brakeman 0 warnings).
+Phases 1–6 are built. `bin/ci` passes: **1,055 unit examples at 100% line and 100% branch coverage** (gate: 100% / 90%),
+**91 request specs**, RuboCop, bundler-audit, Brakeman 0 warnings.
 Still open: Finance sign-off of the FY 2026-27 statutory values (Q8 / BE-3.12), and golden cases from HR's workbook
 (Q1 / BE-3.11). Defaults chosen for Q2–Q7 are listed in
 [docs/statutory/FY2026-27.md](../../docs/statutory/FY2026-27.md).
@@ -101,5 +102,12 @@ controllers, jobs; test DB for models and services); the **unit suite alone** is
 | ☑ BE-6.4 | Service specs: compensations, employees, imports, structures, statutory rule sets, tax declarations, audit logger, dashboard, settings | L | BE-6.1 | Remaining `app/services` 100% lines |
 | ☑ BE-6.5 | Pure policy specs (rewrite the DB-backed ones), serializer specs, job specs | M | BE-6.1 | `app/policies`, `app/serializers`, `app/jobs` 100% lines with zero SQL |
 | ☑ BE-6.6 | Model and domain gaps | M | BE-6.1 | `app/models`, `app/domain` 100% lines |
-| ☐ BE-6.7 | Gate on: 100% lines / ≥ 90% branches; docs and counts updated | S | BE-6.2–6.6 | `bin/ci` green with the gate enforced |
+| ☑ BE-6.7 | Gate on: 100% lines / ≥ 90% branches; docs and counts updated | S | BE-6.2–6.6 | `bin/ci` green with the gate enforced |
+
+**Phase 6 result:** unit suite alone 27.0% → **100% lines, 100% branches**; pure layers run zero SQL. Bugs found by the
+new specs and fixed (each with a regression spec): 500 instead of 400 for an unknown export kind or malformed financial
+year; duplicate access scopes allowed (NULLs distinct in the unique index); run summary crash on a previous net pay of
+0; bulk breakdowns in id order instead of employee code; professional-tax deduction shown as 2499.999…; unreadable
+export-job refusal message; double space in an import error. Noted, not changed: `PUT /users/:id/access_scopes` with an
+empty list is a 400, so a user's last scope can't be removed through it.
 
