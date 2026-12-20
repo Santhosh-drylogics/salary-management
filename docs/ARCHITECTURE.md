@@ -3,7 +3,8 @@
 Status: **Proposed** (planning phase, 2026-12-19). Plan: [ROADMAP.md](ROADMAP.md). Work items: [TASKS.md](TASKS.md)
 (overview) → [backend](../backend/docs/TASKS.md) / [frontend](../frontend/docs/TASKS.md). App internals:
 [backend/docs/ARCHITECTURE.md](../backend/docs/ARCHITECTURE.md), [frontend/docs/ARCHITECTURE.md](../frontend/docs/ARCHITECTURE.md).
-Access-control details: [ACCESS_CONTROL.md](ACCESS_CONTROL.md).
+Access-control details: [ACCESS_CONTROL.md](ACCESS_CONTROL.md). The whole product, beyond what is built, is drawn in
+[PLATFORM_ARCHITECTURE.md](PLATFORM_ARCHITECTURE.md): this document stays the record of the system as built.
 
 ## 1. Goal
 

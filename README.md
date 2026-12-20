@@ -69,4 +69,5 @@ The seed data includes one demo user per role. Every demo user has the password
 |---|---|---|---|
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [backend/docs/ARCHITECTURE.md](backend/docs/ARCHITECTURE.md) | [frontend/docs/ARCHITECTURE.md](frontend/docs/ARCHITECTURE.md) |
 | Tasks | [docs/TASKS.md](docs/TASKS.md) (overview) | [backend/docs/TASKS.md](backend/docs/TASKS.md) | [frontend/docs/TASKS.md](frontend/docs/TASKS.md) |
+| Platform blueprint | [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md): the complete product (onboarding, self-service, multi-country payroll, payments), marking what exists and what is new | | |
 | Other | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ACCESS_CONTROL.md](docs/ACCESS_CONTROL.md), [docs/statutory/FY2026-27.md](docs/statutory/FY2026-27.md) | | |
