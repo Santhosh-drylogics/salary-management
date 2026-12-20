@@ -164,7 +164,7 @@ RSpec.describe Imports::EmployeeImport do
     it "needs a structure name when the country has several active structures" do
       PayrollFixtures.standard_structure!(name: "Second")
       result = import([ good ])
-      expect(result.errors.map(&:message)).to eq([ "no active structure  for IN" ])
+      expect(result.errors.map(&:message)).to eq([ "name one of the active structures for IN" ])
     end
 
     it "reports a CTC the structure can't produce" do

@@ -123,7 +123,10 @@ module Imports
       return nil if row["annual_ctc"].blank?
 
       structure = find_structure(employee, row["salary_structure"])
-      return error(number, "salary_structure", "no active structure #{row['salary_structure']} for #{employee.country_code}") if structure.nil? && employee.country_code == "IN"
+      if structure.nil? && employee.country_code == "IN"
+        name = row["salary_structure"].presence
+        return error(number, "salary_structure", name ? "no active structure #{name} for IN" : "name one of the active structures for IN")
+      end
 
       compensation = employee.compensations.new(
         annual_ctc: row["annual_ctc"].to_s.delete(","), currency: employee.country_code == "IN" ? "INR" : "USD",
