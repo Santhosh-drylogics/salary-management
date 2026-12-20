@@ -4,13 +4,14 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
+import { DataGrid, type GridColDef } from '@mui/x-data-grid'
 import { useState } from 'react'
 import { api, qs } from '../api/client'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { Label } from '../components/Label'
 import { PageHeader } from '../components/PageHeader'
 import { useApi } from '../hooks/useApi'
+import { useServerPagination } from '../hooks/useServerPagination'
 import type { AuditLogEntry, Paged } from '../types'
 import { formatDateTime } from '../utils/format'
 
@@ -45,12 +46,11 @@ export function AuditLogsPage() {
   const [outcome, setOutcome] = useState('')
   const [action, setAction] = useState('')
   const [actionQuery, setActionQuery] = useState('')
-  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 50 })
+  const { gridProps, params, resetPage } = useServerPagination(50)
   const { data, error, loading } = useApi(
-    () => api.get<Paged<AuditLogEntry>>(`/audit_logs${qs({ outcome, action_name: actionQuery, page: pagination.page + 1, per_page: pagination.pageSize })}`),
-    [outcome, actionQuery, pagination.page, pagination.pageSize],
+    () => api.get<Paged<AuditLogEntry>>(`/audit_logs${qs({ outcome, action_name: actionQuery, ...params })}`),
+    [outcome, actionQuery, params.page, params.per_page],
   )
-  const resetPage = () => setPagination((p) => ({ ...p, page: 0 }))
 
   return (
     <>
@@ -78,10 +78,7 @@ export function AuditLogsPage() {
           columns={COLUMNS}
           rowCount={data?.meta.total ?? 0}
           loading={loading}
-          paginationMode="server"
-          paginationModel={pagination}
-          onPaginationModelChange={setPagination}
-          pageSizeOptions={[25, 50, 100]}
+          {...gridProps}
           disableRowSelectionOnClick
           disableColumnMenu
           disableColumnSorting

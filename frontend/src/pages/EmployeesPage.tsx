@@ -15,7 +15,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { DataGrid, type GridColDef, type GridPaginationModel, type GridSortModel } from '@mui/x-data-grid'
+import { DataGrid, type GridColDef, type GridSortModel } from '@mui/x-data-grid'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { api, qs } from '../api/client'
@@ -27,6 +27,7 @@ import { ExportButton } from '../components/ExportButton'
 import { Label } from '../components/Label'
 import { PageHeader } from '../components/PageHeader'
 import { useApi } from '../hooks/useApi'
+import { useServerPagination } from '../hooks/useServerPagination'
 import { INDIAN_STATES, type Department, type Designation, type Employee, type Paged } from '../types'
 import { errorMessage } from '../utils/errors'
 import { formatMoney, initials } from '../utils/format'
@@ -40,7 +41,7 @@ export function EmployeesPage() {
   const [query, setQuery] = useState('')
   const [departmentId, setDepartmentId] = useState('')
   const [country, setCountry] = useState('')
-  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 25 })
+  const { gridProps, params, resetPage } = useServerPagination()
   const [sort, setSort] = useState<GridSortModel>([])
   const [showForm, setShowForm] = useState(false)
   const departments = useApi(() => api.get<{ data: Department[] }>('/departments').catch(() => ({ data: [] })), [])
@@ -48,8 +49,8 @@ export function EmployeesPage() {
   const filters = { q: query, department_id: departmentId, country_code: country }
   const sortParams = sort[0] ? { sort: SORT_FIELDS[sort[0].field], direction: sort[0].sort ?? 'asc' } : {}
   const { data, error, loading, reload } = useApi(
-    () => api.get<Paged<Employee>>(`/employees${qs({ ...filters, ...sortParams, page: pagination.page + 1, per_page: pagination.pageSize })}`),
-    [query, departmentId, country, pagination.page, pagination.pageSize, sort[0]?.field, sort[0]?.sort],
+    () => api.get<Paged<Employee>>(`/employees${qs({ ...filters, ...sortParams, ...params })}`),
+    [query, departmentId, country, params.page, params.per_page, sort[0]?.field, sort[0]?.sort],
   )
   const showSalary = can('salaries.read')
 
@@ -93,7 +94,6 @@ export function EmployeesPage() {
     return cols
   }, [showSalary])
 
-  const resetPage = () => setPagination((p) => ({ ...p, page: 0 }))
 
   return (
     <>
@@ -145,13 +145,10 @@ export function EmployeesPage() {
           columns={columns}
           rowCount={data?.meta.total ?? 0}
           loading={loading}
-          paginationMode="server"
+          {...gridProps}
           sortingMode="server"
-          paginationModel={pagination}
-          onPaginationModelChange={setPagination}
           sortModel={sort}
           onSortModelChange={(model) => { setSort(model); resetPage() }}
-          pageSizeOptions={[25, 50, 100]}
           disableRowSelectionOnClick
           disableColumnMenu
           rowHeight={64}

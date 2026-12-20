@@ -7,12 +7,13 @@ import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
+import { DataGrid, type GridColDef } from '@mui/x-data-grid'
 import { useEffect, useState } from 'react'
 import { api, qs } from '../../api/client'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Label } from '../../components/Label'
 import { useApi } from '../../hooks/useApi'
+import { useServerPagination } from '../../hooks/useServerPagination'
 import type { Paged, PayrollEntry, PayrollRun } from '../../types'
 import { formatAmount } from '../../utils/format'
 import { EntryDetailDialog } from './EntryDetailDialog'
@@ -48,7 +49,7 @@ const COLUMNS: GridColDef<PayrollEntry>[] = [
 ]
 
 export function EntriesTab({ run }: { run: PayrollRun }) {
-  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 25 })
+  const { gridProps, params, resetPage } = useServerPagination()
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('')
   const [onlyErrors, setOnlyErrors] = useState(false)
@@ -61,9 +62,9 @@ export function EntriesTab({ run }: { run: PayrollRun }) {
 
   const entries = useApi(
     () => api.get<Paged<PayrollEntry>>(`/payroll_runs/${run.id}/entries${qs({
-      page: pagination.page + 1, per_page: pagination.pageSize, status: onlyErrors ? 'error' : undefined, q,
+      ...params, status: onlyErrors ? 'error' : undefined, q,
     })}`),
-    [run.id, run.status, run.computed_at, pagination.page, pagination.pageSize, onlyErrors, q],
+    [run.id, run.status, run.computed_at, params.page, params.per_page, onlyErrors, q],
   )
 
   return (
@@ -71,7 +72,7 @@ export function EntriesTab({ run }: { run: PayrollRun }) {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ p: 2.5, alignItems: { sm: 'center' } }}>
         <TextField
           size="small" placeholder="Search name or code…" value={search} sx={{ width: { sm: 320 } }}
-          onChange={(e) => { setSearch(e.target.value); setPagination((p) => ({ ...p, page: 0 })) }}
+          onChange={(e) => { setSearch(e.target.value); resetPage() }}
           slotProps={{
             htmlInput: { 'aria-label': 'Search entries' },
             input: { startAdornment: <InputAdornment position="start"><SearchOutlined fontSize="small" /></InputAdornment> },
@@ -79,7 +80,7 @@ export function EntriesTab({ run }: { run: PayrollRun }) {
         />
         <FormControlLabel
           label="Only errors"
-          control={<Switch checked={onlyErrors} onChange={(e) => { setOnlyErrors(e.target.checked); setPagination((p) => ({ ...p, page: 0 })) }} />}
+          control={<Switch checked={onlyErrors} onChange={(e) => { setOnlyErrors(e.target.checked); resetPage() }} />}
         />
       </Stack>
       <ErrorBanner error={entries.error} />
@@ -88,10 +89,7 @@ export function EntriesTab({ run }: { run: PayrollRun }) {
         columns={COLUMNS}
         rowCount={entries.data?.meta.total ?? 0}
         loading={entries.loading}
-        paginationMode="server"
-        paginationModel={pagination}
-        onPaginationModelChange={setPagination}
-        pageSizeOptions={[25, 50, 100]}
+        {...gridProps}
         disableColumnMenu
         disableRowSelectionOnClick
         autoHeight
