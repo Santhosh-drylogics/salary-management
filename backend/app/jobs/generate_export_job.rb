@@ -30,14 +30,14 @@ class GenerateExportJob < ApplicationJob
     case export.kind
     when "payroll_register_xlsx"
       run = PayrollRun.find(params.fetch(:payroll_run_id))
-      raise Pundit::NotAuthorizedError unless PayrollRunPolicy.new(user, run).export?
+      raise Pundit::NotAuthorizedError, "You are not allowed to export this payroll run" unless PayrollRunPolicy.new(user, run).export?
 
       entries = PayrollEntryPolicy::Scope.new(user, run.payroll_entries).resolve
       register = Exports::PayrollRegister.new(run, entries)
       data = register.xlsx
       [ data, "payroll-register-#{run.period.strftime('%Y-%m')}.xlsx", Mime[:xlsx].to_s, register.row_count ]
     when "bulk_breakdown_xlsx", "bulk_breakdown_pdf"
-      raise Pundit::NotAuthorizedError unless user.permission?("salaries.read")
+      raise Pundit::NotAuthorizedError, "You are not allowed to export salary breakdowns" unless user.permission?("salaries.read")
 
       employees = EmployeePolicy::Scope.new(user, Employee).resolve.search(params[:q])
       employees = employees.where(department_id: params[:department_id]) if params[:department_id].present?
