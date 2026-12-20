@@ -5,8 +5,6 @@ module Api
     # LOP days and one-off items. Lists the run's eligible employees within
     # the viewer's scope, with their input (if any).
     class PayrollInputsController < BaseController
-      MAX_PER_PAGE = 100
-
       def index
         run = find_run
         authorize run, :show?
@@ -15,14 +13,12 @@ module Api
         if params[:only_with_input] == "true"
           employees = employees.where(id: run.payroll_inputs.select(:employee_id))
         end
-        page = [ params.fetch(:page, 1).to_i, 1 ].max
-        per_page = params.fetch(:per_page, 25).to_i.clamp(1, MAX_PER_PAGE)
-        total = employees.count
-        records = employees.offset((page - 1) * per_page).limit(per_page).to_a
+        records, meta = paginate(employees)
+        records = records.to_a
         inputs = run.payroll_inputs.where(employee_id: records.map(&:id)).index_by(&:employee_id)
         render json: {
           data: records.map { |e| serialize(e, inputs[e.id]) },
-          meta: { page:, per_page:, total:, editable: PayrollRunPolicy.new(current_user, run).edit_inputs? }
+          meta: meta.merge(editable: PayrollRunPolicy.new(current_user, run).edit_inputs?)
         }
       end
 

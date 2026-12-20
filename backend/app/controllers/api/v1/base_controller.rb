@@ -8,6 +8,7 @@ module Api
     # endpoints cannot silently skip authorization.
     class BaseController < ApplicationController
       include Pundit::Authorization
+      include Pagination
 
       before_action :set_request_context
       before_action :authenticate!

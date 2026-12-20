@@ -3,21 +3,14 @@
 module Api
   module V1
     class AuditLogsController < BaseController
-      MAX_PER_PAGE = 100
-
       def index
         logs = policy_scope(AuditLog).includes(:user).order(created_at: :desc, id: :desc)
         authorize AuditLog
         logs = logs.where(outcome: params[:outcome]) if params[:outcome].present?
         logs = logs.where(action: params[:action_name]) if params[:action_name].present?
         logs = logs.where(user_id: params[:user_id]) if params[:user_id].present?
-        page = [ params.fetch(:page, 1).to_i, 1 ].max
-        per_page = params.fetch(:per_page, 50).to_i.clamp(1, MAX_PER_PAGE)
-        total = logs.count
-        render json: {
-          data: logs.offset((page - 1) * per_page).limit(per_page).map { |l| serialize(l) },
-          meta: { page:, per_page:, total: }
-        }
+        records, meta = paginate(logs, default_per_page: 50)
+        render json: { data: records.map { |l| serialize(l) }, meta: }
       end
 
       private

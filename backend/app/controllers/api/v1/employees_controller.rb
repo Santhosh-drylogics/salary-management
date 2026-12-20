@@ -7,22 +7,15 @@ module Api
     class EmployeesController < BaseController
       include FileDownloads
 
-      MAX_PER_PAGE = 100
       SORTABLE = { "employee_code" => :employee_code, "name" => %i[last_name first_name], "email" => :email,
                    "country_code" => :country_code }.freeze
 
       def index
         employees = sorted(filtered_scope)
         authorize Employee
-        page = [ params.fetch(:page, 1).to_i, 1 ].max
-        per_page = params.fetch(:per_page, 25).to_i.clamp(1, MAX_PER_PAGE)
-        total = employees.count
-        records = employees.includes(:department, :designation, compensations: :salary_structure)
-                           .offset((page - 1) * per_page).limit(per_page)
-        render json: {
-          data: records.map { |e| EmployeeSerializer.new(e, viewer: current_user).as_json },
-          meta: { page:, per_page:, total: }
-        }
+        records, meta = paginate(employees)
+        records = records.includes(:department, :designation, compensations: :salary_structure)
+        render json: { data: records.map { |e| EmployeeSerializer.new(e, viewer: current_user).as_json }, meta: }
       end
 
       def export
