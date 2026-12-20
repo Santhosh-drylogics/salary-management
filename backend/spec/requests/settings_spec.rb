@@ -109,6 +109,14 @@ RSpec.describe "Payroll settings: components, structures, rule sets, declaration
       expect(response).to have_http_status(:forbidden)
     end
 
+    it "rejects a malformed financial year with 400, not a server error" do
+      manager = create(:user, :hr_manager, countries: [ "IN" ])
+      put "/api/v1/employees/#{eng_in.id}/tax_declarations/2026", params: { tax_declaration: { regime: "old" } },
+          headers: auth_headers(manager), as: :json
+      expect(response).to have_http_status(:bad_request)
+      expect(json["error"]).to include("2026-27")
+    end
+
     it "returns the declaration categories of the requested financial year" do
       next_params = PayrollFixtures.rules_params.deep_dup
       next_params["income_tax"]["declaration_categories"] = { "NEW80X" => { "label" => "New", "limit" => 1000, "regimes" => [ "old" ] } }

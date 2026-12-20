@@ -21,7 +21,10 @@ module Api
 
       def create
         kind = params.require(:kind).to_s
-        return render_error(:bad_request, "unknown export kind") unless KINDS.include?(kind)
+        unless KINDS.include?(kind)
+          skip_authorization # nothing to authorize: the request is malformed
+          return render_error(:bad_request, "unknown export kind")
+        end
 
         authorize kind.to_sym, :create?, policy_class: ExportFilePolicy
         export_params = params.fetch(:params, {}).permit(:payroll_run_id, :q, :department_id, :country_code).to_h

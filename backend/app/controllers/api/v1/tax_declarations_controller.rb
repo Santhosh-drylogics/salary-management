@@ -14,7 +14,10 @@ module Api
       def update
         employee = policy_scope(Employee).find(params[:employee_id])
         fy = params[:id].to_s
-        return render_error(:bad_request, "financial year must look like 2026-27") unless fy.match?(/\A\d{4}-\d{2}\z/)
+        unless fy.match?(/\A\d{4}-\d{2}\z/)
+          skip_authorization # nothing to authorize: the request is malformed
+          return render_error(:bad_request, "financial year must look like 2026-27")
+        end
 
         declaration = TaxDeclaration.find_by(employee:, financial_year: fy) || TaxDeclaration.new(employee:, financial_year: fy)
         authorize declaration, declaration.persisted? ? :update? : :create?

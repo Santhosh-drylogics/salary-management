@@ -82,6 +82,12 @@ RSpec.describe "Exports (breakdowns, register, export files)" do
   end
 
   describe "export files" do
+    it "rejects an unknown export kind with 400, not a server error" do
+      post "/api/v1/exports", params: { kind: "nope" }, headers: auth_headers(hr_admin)
+      expect(response).to have_http_status(:bad_request)
+      expect(json["error"]).to eq("unknown export kind")
+    end
+
     it "generates a bulk breakdown for the requester's scope only" do
       create(:compensation, :approved, employee: fin_in)
       head = create(:user, :department_head, departments: [ eng ])
