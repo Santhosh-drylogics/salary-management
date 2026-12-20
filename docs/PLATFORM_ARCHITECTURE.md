@@ -56,7 +56,8 @@ flowchart LR
   class A,B,G,H,N new
 ```
 
-Today the product covers step 5 fully and parts of 3, 4, 6 and 9, for **one company** and **India payroll**.
+Today the product covers step 5 fully and parts of 3, 4, 6 and 9, for **one company** and **India payroll**. The
+other steps were left out because of the time available for this build; §3 explains the choice.
 
 ---
 
@@ -209,6 +210,32 @@ talk to the outside world, scale differently, or need stronger isolation.
 ---
 
 ## 3. Module catalogue: existing, partial and new
+
+### Why the partial and new modules were not built
+
+**They were left out because of the time available for this build, not because the design rejects them.** With a
+fixed period, the build went deep on the part of the product everything else depends on: one company's
+India payroll, correct and auditable from start to finish, with the security model and tests behind it. That meant
+access control, employee records, compensation, the statutory engine, monthly runs, approval and lock, and the
+exports HR uses today in Excel.
+
+Building the core first was deliberate, because every other module hands off to it: payslips, payments, filings and
+tax forms all start from an approved, locked payroll run. Building them first would mean building on a payroll
+whose numbers weren't yet proven.
+
+The planning decisions in [ARCHITECTURE.md](ARCHITECTURE.md) (§1) record where scope was drawn, and each one leaves
+room for the module it postponed:
+
+| Postponed for time | Planning decision | What was done so it can be added later |
+|---|---|---|
+| Employer onboarding, tenants, billing | D11: single company | Organisation, roles and scopes are kept separate, so a tenant boundary can wrap around them (§9) |
+| Employee self-service and employee-entered data | D8: HR enters data for employees | Every rule sits in policies and services, not in screens, so a second client can reuse them under an "employee self" scope |
+| Leave and attendance | D2: no attendance module | Loss-of-pay days already come in as payroll inputs; an attendance module would fill them instead of HR |
+| Multi-country payroll | D3: India only, extensible | The engine is organised by country, with rules as data per year; India is the first country pack (§8) |
+| Payslip publishing and archive | D10: payslips later | A payslip PDF can already be generated for each payroll entry |
+| Tax forms (Form 16, proofs, returns) | D4: proofs and Form 16 later | Declarations, both regimes and year-to-date tax are already stored per financial year |
+| Email and in-app notifications | Not in the first scope | Every important action is already recorded by the audit logger, the natural place to raise events from |
+| Payments and banking | Not in the first scope | Bank details are stored encrypted, and net pay is fixed per employee once a run is locked |
 
 ### 3.1 The ten modules in scope
 
