@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "India statutory rule set (one financial year)",
+  "type": "object",
+  "required": ["proration", "pf", "esi", "gratuity", "professional_tax", "income_tax"],
+  "additionalProperties": false,
+  "$defs": {
+    "money": { "type": "number", "minimum": 0 },
+    "rate": { "type": "number", "minimum": 0, "maximum": 100 },
+    "slab": {
+      "type": "object",
+      "required": ["from", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/money" },
+        "to": { "type": ["number", "null"], "minimum": 0 },
+        "amount": { "$ref": "#/$defs/money" }
+      }
+    },
+    "tax_slab": {
+      "type": "object",
+      "required": ["upto", "rate"],
+      "additionalProperties": false,
+      "properties": {
+        "upto": { "type": ["number", "null"], "minimum": 0, "description": "Upper bound of the slab; null = no limit" },
+        "rate": { "$ref": "#/$defs/rate" }
+      }
+    },
+    "regime": {
+      "type": "object",
+      "required": ["standard_deduction", "slabs", "rebate", "surcharge"],
+      "additionalProperties": false,
+      "properties": {
+        "standard_deduction": { "$ref": "#/$defs/money" },
+        "slabs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tax_slab" } },
+        "rebate": {
+          "type": "object",
+          "required": ["income_limit", "max_rebate", "marginal_relief"],
+          "additionalProperties": false,
+          "properties": {
+            "income_limit": { "$ref": "#/$defs/money" },
+            "max_rebate": { "$ref": "#/$defs/money" },
+            "marginal_relief": { "type": "boolean" }
+          }
+        },
+        "surcharge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["above", "rate"],
+            "additionalProperties": false,
+            "properties": { "above": { "$ref": "#/$defs/money" }, "rate": { "$ref": "#/$defs/rate" } }
+          }
+        },
+        "hra_exemption": { "type": "boolean" },
+        "professional_tax_deduction": { "type": "boolean" },
+        "employee_pf_in_80c": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "unverified": { "type": "boolean", "description": "true until Finance has signed the values off" },
+    "source_notes": { "type": "string" },
+    "proration": {
+      "type": "object",
+      "required": ["basis"],
+      "additionalProperties": false,
+      "properties": { "basis": { "enum": ["calendar", "fixed_30"] } }
+    },
+    "pf": {
+      "type": "object",
+      "required": ["employee_rate", "employer_rate", "eps_rate", "wage_ceiling", "contribute_on_actual_wage"],
+      "additionalProperties": false,
+      "properties": {
+        "employee_rate": { "$ref": "#/$defs/rate" },
+        "employer_rate": { "$ref": "#/$defs/rate" },
+        "eps_rate": { "$ref": "#/$defs/rate" },
+        "wage_ceiling": { "$ref": "#/$defs/money" },
+        "contribute_on_actual_wage": { "type": "boolean" }
+      }
+    },
+    "esi": {
+      "type": "object",
+      "required": ["employee_rate", "employer_rate", "gross_ceiling"],
+      "additionalProperties": false,
+      "properties": {
+        "employee_rate": { "$ref": "#/$defs/rate" },
+        "employer_rate": { "$ref": "#/$defs/rate" },
+        "gross_ceiling": { "$ref": "#/$defs/money" }
+      }
+    },
+    "gratuity": {
+      "type": "object",
+      "required": ["rate"],
+      "additionalProperties": false,
+      "properties": { "rate": { "$ref": "#/$defs/rate" } }
+    },
+    "professional_tax": {
+      "type": "object",
+      "description": "Keyed by Indian state code. States not listed have no PT.",
+      "propertyNames": { "pattern": "^[A-Z]{2}$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["frequency", "slabs"],
+        "additionalProperties": false,
+        "properties": {
+          "frequency": { "enum": ["monthly", "half_yearly"] },
+          "slabs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slab" } },
+          "february_amount": { "type": ["number", "null"], "minimum": 0, "description": "Monthly PT only: amount deducted in February when PT applies" },
+          "deduct_in_months": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 }, "description": "Half-yearly PT only: months in which the half-year PT is deducted" },
+          "annual_cap": { "type": ["number", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "income_tax": {
+      "type": "object",
+      "required": ["cess_rate", "regimes", "declaration_categories", "hra"],
+      "additionalProperties": false,
+      "properties": {
+        "cess_rate": { "$ref": "#/$defs/rate" },
+        "regimes": {
+          "type": "object",
+          "required": ["new", "old"],
+          "additionalProperties": false,
+          "properties": { "new": { "$ref": "#/$defs/regime" }, "old": { "$ref": "#/$defs/regime" } }
+        },
+        "declaration_categories": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Z0-9_]{2,20}$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["label", "limit", "regimes"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "limit": { "type": ["number", "null"], "minimum": 0 },
+              "regimes": { "type": "array", "items": { "enum": ["new", "old"] } },
+              "reduces": { "enum": ["deductions", "income"] }
+            }
+          }
+        },
+        "hra": {
+          "type": "object",
+          "required": ["metro_rate", "non_metro_rate", "hra_component", "salary_components"],
+          "additionalProperties": false,
+          "properties": {
+            "metro_rate": { "$ref": "#/$defs/rate" },
+            "non_metro_rate": { "$ref": "#/$defs/rate" },
+            "hra_component": { "type": "string" },
+            "salary_components": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

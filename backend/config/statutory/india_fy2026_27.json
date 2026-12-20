@@ -1,0 +1,97 @@
+{
+  "unverified": true,
+  "source_notes": "Default values seeded by the application. Rates follow the commonly published rules (EPF Act, ESI Act, state PT Acts, Finance Act 2025 slabs carried into the Income-tax Act 2025). Finance must verify every value and activate a signed-off version (see docs/statutory/FY2026-27.md).",
+  "proration": { "basis": "calendar" },
+  "pf": {
+    "employee_rate": 12,
+    "employer_rate": 12,
+    "eps_rate": 8.33,
+    "wage_ceiling": 15000,
+    "contribute_on_actual_wage": false
+  },
+  "esi": { "employee_rate": 0.75, "employer_rate": 3.25, "gross_ceiling": 21000 },
+  "gratuity": { "rate": 4.81 },
+  "professional_tax": {
+    "KA": {
+      "frequency": "monthly",
+      "slabs": [ { "from": 0, "to": 24999.99, "amount": 0 }, { "from": 25000, "to": null, "amount": 200 } ],
+      "february_amount": 300
+    },
+    "MH": {
+      "frequency": "monthly",
+      "slabs": [
+        { "from": 0, "to": 7500, "amount": 0 },
+        { "from": 7500.01, "to": 10000, "amount": 175 },
+        { "from": 10000.01, "to": null, "amount": 200 }
+      ],
+      "february_amount": 300
+    },
+    "TN": {
+      "frequency": "half_yearly",
+      "slabs": [
+        { "from": 0, "to": 21000, "amount": 0 },
+        { "from": 21000.01, "to": 30000, "amount": 180 },
+        { "from": 30000.01, "to": 45000, "amount": 425 },
+        { "from": 45000.01, "to": 60000, "amount": 930 },
+        { "from": 60000.01, "to": 75000, "amount": 1025 },
+        { "from": 75000.01, "to": null, "amount": 1250 }
+      ],
+      "deduct_in_months": [9, 3]
+    }
+  },
+  "income_tax": {
+    "cess_rate": 4,
+    "regimes": {
+      "new": {
+        "standard_deduction": 75000,
+        "slabs": [
+          { "upto": 400000, "rate": 0 },
+          { "upto": 800000, "rate": 5 },
+          { "upto": 1200000, "rate": 10 },
+          { "upto": 1600000, "rate": 15 },
+          { "upto": 2000000, "rate": 20 },
+          { "upto": 2400000, "rate": 25 },
+          { "upto": null, "rate": 30 }
+        ],
+        "rebate": { "income_limit": 1200000, "max_rebate": 60000, "marginal_relief": true },
+        "surcharge": [
+          { "above": 5000000, "rate": 10 },
+          { "above": 10000000, "rate": 15 },
+          { "above": 20000000, "rate": 25 }
+        ],
+        "hra_exemption": false,
+        "professional_tax_deduction": false,
+        "employee_pf_in_80c": false
+      },
+      "old": {
+        "standard_deduction": 50000,
+        "slabs": [
+          { "upto": 250000, "rate": 0 },
+          { "upto": 500000, "rate": 5 },
+          { "upto": 1000000, "rate": 20 },
+          { "upto": null, "rate": 30 }
+        ],
+        "rebate": { "income_limit": 500000, "max_rebate": 12500, "marginal_relief": false },
+        "surcharge": [
+          { "above": 5000000, "rate": 10 },
+          { "above": 10000000, "rate": 15 },
+          { "above": 20000000, "rate": 25 },
+          { "above": 50000000, "rate": 37 }
+        ],
+        "hra_exemption": true,
+        "professional_tax_deduction": true,
+        "employee_pf_in_80c": true
+      }
+    },
+    "declaration_categories": {
+      "80C": { "label": "80C – PPF, ELSS, life insurance, tuition fees, principal repayment", "limit": 150000, "regimes": ["old"], "reduces": "deductions" },
+      "80CCD1B": { "label": "80CCD(1B) – additional NPS contribution", "limit": 50000, "regimes": ["old"], "reduces": "deductions" },
+      "80D": { "label": "80D – health insurance (self, family and parents)", "limit": 75000, "regimes": ["old"], "reduces": "deductions" },
+      "80E": { "label": "80E – education loan interest", "limit": null, "regimes": ["old"], "reduces": "deductions" },
+      "80G": { "label": "80G – eligible donations (qualifying amount)", "limit": null, "regimes": ["old"], "reduces": "deductions" },
+      "80TTA": { "label": "80TTA – savings account interest", "limit": 10000, "regimes": ["old"], "reduces": "deductions" },
+      "24B": { "label": "24(b) – interest on housing loan (self-occupied)", "limit": 200000, "regimes": ["old"], "reduces": "income" }
+    },
+    "hra": { "metro_rate": 50, "non_metro_rate": 40, "hra_component": "HRA", "salary_components": ["BASIC", "DA"] }
+  }
+}

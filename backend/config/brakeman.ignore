@@ -1,0 +1,16 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Remote Code Execution",
+      "warning_code": 130,
+      "fingerprint": "b2ef9ca037e09c20a8a7b7aec14bd62b16fb830e3723adf3b6936529ed347bde",
+      "check_name": "Ruby2Shell",
+      "message": "Ruby 3.4.5 has a critical remote code execution vulnerability (CVE-2026-132825). Upgrade to Ruby 3.4.13 or later",
+      "file": ".ruby-version",
+      "line": 1,
+      "confidence": "High",
+      "note": "Environment, not app code: local Ruby 3.4.5 is affected; upgrade to >= 3.4.13 (mise install ruby, update .ruby-version). Docker image already uses the latest 3.4.x. Remove this entry after upgrading."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

@@ -1,0 +1,14 @@
+/vendor/bundle
+/storage/*
+!/storage/.keep
+
+# Rails runtime files and secrets
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/config/master.key
+/config/credentials/*.key
+/coverage
+/public/assets

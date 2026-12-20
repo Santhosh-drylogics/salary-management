@@ -1,0 +1,16 @@
+#!/bin/bash -e
+# Remove a stale server pid left behind by a killed container.
+rm -f tmp/pids/server.pid
+
+if [ "$1" = "bin/rails" ] && [ "$2" = "server" ]; then
+  # Create + migrate (and seed on first create).
+  bin/rails db:prepare
+  # An existing database from an older version may lack newer permissions and reference data
+  # (db:prepare only seeds a brand-new database). The seed is idempotent, so re-run it then.
+  if ! bin/rails runner 'exit(Permission.where(key: AccessControl::Matrix::PERMISSIONS.keys.map(&:to_s)).count == AccessControl::Matrix::PERMISSIONS.size)'; then
+    echo "Database is missing permissions or reference data from this version; running db:seed"
+    bin/rails db:seed
+  fi
+fi
+
+exec "$@"
