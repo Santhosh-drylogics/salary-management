@@ -6,6 +6,20 @@ TDS, monthly payroll runs with Finance approval and locking, and the **payroll r
 controlled by roles, designations and department/country scopes.
 See the [Docs](#docs) table below for architecture, roadmap and tasks.
 
+## For reviewers
+
+| Start here | What it shows |
+|---|---|
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | The original brief, the questions asked and the answers given, and what's out of scope and why |
+| [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) | How it was built with AI tools: method, the prompts, who decided what, how output was checked, and how the commit history was made |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The system as built, with its decision log |
+| [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md) | The complete product, marking what exists and what is new |
+| [docs/TRADEOFFS_AND_PERFORMANCE.md](docs/TRADEOFFS_AND_PERFORMANCE.md) | The main trade-offs, the benchmark results and known limits |
+| [docs/TASKS.md](docs/TASKS.md) | Phases and tasks with acceptance criteria and their status |
+
+**Tests:** 1,062 backend unit examples at 100% line and branch coverage (enforced), 92 request specs and 76
+frontend tests. `bin/check` runs everything: tests, coverage gate, linters and security scans.
+
 > **Statutory values are unverified.** The FY 2026-27 PF, ESI, PT and income-tax parameters are the app's standard
 > defaults. Finance must check them before the first real payroll: [docs/statutory/FY2026-27.md](docs/statutory/FY2026-27.md).
 
@@ -70,4 +84,5 @@ The seed data includes one demo user per role. Every demo user has the password
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [backend/docs/ARCHITECTURE.md](backend/docs/ARCHITECTURE.md) | [frontend/docs/ARCHITECTURE.md](frontend/docs/ARCHITECTURE.md) |
 | Tasks | [docs/TASKS.md](docs/TASKS.md) (overview) | [backend/docs/TASKS.md](backend/docs/TASKS.md) | [frontend/docs/TASKS.md](frontend/docs/TASKS.md) |
 | Platform blueprint | [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md): the complete product (onboarding, self-service, multi-country payroll, payments), marking what exists and what is new | | |
+| Approach | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md), [docs/TRADEOFFS_AND_PERFORMANCE.md](docs/TRADEOFFS_AND_PERFORMANCE.md) | | |
 | Other | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ACCESS_CONTROL.md](docs/ACCESS_CONTROL.md), [docs/statutory/FY2026-27.md](docs/statutory/FY2026-27.md) | | |
