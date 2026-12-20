@@ -75,10 +75,17 @@ RSpec.describe PayrollRuns::Summary do
   end
 
   it "lists an employee whose previous net pay was zero" do
-    pending "change is nil when the previous net pay is 0, so `change.abs` raises NoMethodError (app bug)"
     payroll_entry!(april, eng_in, net: 0)
     approve_run!(april)
     payroll_entry!(may, eng_in, net: 1000)
-    expect(summary[:variances].map { |v| v[:employee_id] }).to eq([ eng_in.id ])
+    expect(summary[:variances]).to contain_exactly(include(employee_id: eng_in.id, change_percent: nil,
+                                                             reason: "net pay was 0.0 in #{april.label}"))
+  end
+
+  it "skips an employee whose net pay stayed at zero" do
+    payroll_entry!(april, eng_in, net: 0)
+    approve_run!(april)
+    payroll_entry!(may, eng_in, net: 0)
+    expect(summary[:variances]).to eq([])
   end
 end

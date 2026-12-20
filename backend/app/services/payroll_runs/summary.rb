@@ -52,11 +52,15 @@ module PayrollRuns
       scope.includes(:employee).filter_map do |entry|
         old = before[entry.employee_id]
         change = old&.positive? ? ((entry.net_pay - old) / old * 100).round(1) : nil
-        next unless old.nil? || change.abs >= VARIANCE_THRESHOLD
+        # A percentage needs a non-zero base: from zero, any pay at all is a variance.
+        next if old && (change ? change.abs < VARIANCE_THRESHOLD : entry.net_pay == old)
 
+        reason = if old.nil? then "not in #{previous.label}"
+        elsif change.nil? then "net pay was #{old} in #{previous.label}"
+        else "net pay changed #{change}%"
+        end
         { employee_id: entry.employee_id, employee_code: entry.employee.employee_code, name: entry.employee.full_name,
-          previous_net_pay: old&.to_s, net_pay: entry.net_pay.to_s, change_percent: change&.to_s,
-          reason: old.nil? ? "not in #{previous.label}" : "net pay changed #{change}%" }
+          previous_net_pay: old&.to_s, net_pay: entry.net_pay.to_s, change_percent: change&.to_s, reason: }
       end
     end
   end
