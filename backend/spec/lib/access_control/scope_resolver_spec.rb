@@ -43,4 +43,20 @@ RSpec.describe AccessControl::ScopeResolver do
     user = create(:user, :department_head, departments: [ eng ], countries: [ "IN" ])
     expect(described_class.new(user).employee_records(Compensation.all)).to contain_exactly(in_comp)
   end
+
+  it "returns employee-owned records unfiltered for an organization-wide user" do
+    comps = [ create(:compensation, employee: eng_in), create(:compensation, employee: fin_us) ]
+    expect(described_class.new(create(:user, :auditor)).employee_records(Compensation.all)).to match_array(comps)
+  end
+
+  it "covers any employee for an organization-wide user, but never a missing one" do
+    resolver = described_class.new(create(:user, :auditor))
+    expect(all_employees.map { |e| resolver.covers?(e) }).to all(be true)
+    expect(resolver.covers?(nil)).to be false
+  end
+
+  it "covers only employees matching every kind of scope" do
+    resolver = described_class.new(create(:user, :hr_manager, countries: [ "US" ]))
+    expect(all_employees.select { |e| resolver.covers?(e) }).to contain_exactly(eng_us, fin_us)
+  end
 end

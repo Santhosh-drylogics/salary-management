@@ -44,4 +44,54 @@ RSpec.describe Payroll::Breakdown do
   it "explains when fixed components exceed the CTC" do
     expect { described_class.call(structure:, annual_ctc: 20_000, rules:) }.to raise_error(Payroll::Error, /exceed it/)
   end
+
+  describe "invalid input" do
+    it "needs a positive CTC" do
+      expect { described_class.call(structure:, annual_ctc: 0, rules:) }.to raise_error(Payroll::Error, "CTC must be greater than zero")
+    end
+
+    it "needs exactly one balancing component" do
+      no_balancing = structure.merge(components: structure[:components].reject { |c| c[:calc_type] == "balancing" })
+      expect { described_class.call(structure: no_balancing, annual_ctc: 1_200_000, rules:) }
+        .to raise_error(Payroll::Error, "Structure needs exactly one balancing component")
+    end
+
+    it "rejects an unknown calculation type" do
+      odd = structure.merge(components: [ structure[:components][0].merge(calc_type: "per_hour") ] + structure[:components][3..])
+      expect { described_class.call(structure: odd, annual_ctc: 1_200_000, rules:) }
+        .to raise_error(Payroll::Error, "BASIC: unknown calculation type per_hour")
+    end
+
+    it "needs a percentage base to come first" do
+      reordered = structure.merge(components: structure[:components].values_at(1, 0, 2, 3))
+      expect { described_class.call(structure: reordered, annual_ctc: 1_200_000, rules:) }
+        .to raise_error(Payroll::Error, "HRA: base component BASIC must come first")
+    end
+  end
+
+  it "contributes employer PF on the actual wage when the rule set says so" do
+    actual = Payroll::Rules.new(PayrollFixtures.rules_params.deep_merge("pf" => { "contribute_on_actual_wage" => true }))
+    result = described_class.call(structure:, annual_ctc: 1_200_000, rules: actual)
+    expect(amounts(result)["PF_ER"]).to eq(57_600) # 12% of ₹40,000 Basic × 12
+    expect(result.trace).to include(a_string_starting_with("Employer PF = 12% of 40000.0"))
+  end
+
+  it "accrues no gratuity when the rate is zero or there is no PF wage" do
+    no_gratuity = Payroll::Rules.new(PayrollFixtures.rules_params.merge("gratuity" => { "rate" => 0 }))
+    expect(amounts(described_class.call(structure:, annual_ctc: 1_200_000, rules: no_gratuity))).not_to have_key("GRATUITY")
+    no_pf_wage = structure.deep_merge(components: structure[:components].map { |c| c.deep_merge(component: { pf_wage: false }) })
+    result = described_class.call(structure: no_pf_wage, annual_ctc: 1_200_000, rules:)
+    expect(result.employer_contributions).to be_empty
+    expect(result.annual_gross).to eq(1_200_000)
+  end
+
+  it "fills in component defaults and offers monthly helpers" do
+    bare = { components: [ { component: { code: "BASE", name: "Base" }, calc_type: "balancing", value: 0 } ] }
+    result = described_class.call(structure: bare, annual_ctc: 600_000, rules:)
+    line = result.earning("BASE")
+    expect([ line.taxable, line.display_order, line.pf_wage, line.esi_wage, line.prorate_on_lop ]).to eq([ true, 100, false, true, true ])
+    expect(result.monthly(line)).to eq(50_000)
+    expect(result.monthly_gross).to eq(50_000)
+    expect(result.earning("NOPE")).to be_nil
+  end
 end

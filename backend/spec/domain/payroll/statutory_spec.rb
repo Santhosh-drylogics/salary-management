@@ -42,6 +42,7 @@ RSpec.describe "Statutory calculators" do
     it "knows the contribution periods" do
       expect(described_class.contribution_period_start(Date.new(2026, 9, 1))).to eq(Date.new(2026, 4, 1))
       expect(described_class.contribution_period_start(Date.new(2027, 2, 1))).to eq(Date.new(2026, 10, 1))
+      expect(described_class.contribution_period_start(Date.new(2026, 11, 1))).to eq(Date.new(2026, 10, 1))
     end
   end
 
@@ -65,6 +66,11 @@ RSpec.describe "Statutory calculators" do
 
     it "is zero for states without PT rules" do
       expect(described_class.call(state: "DL", month: 5, gross: 90_000, rules:).amount).to eq(0)
+      expect(described_class.call(state: nil, month: 5, gross: 90_000, rules:).trace).to eq([ "PT: no rule for state (not set)" ])
+    end
+
+    it "is zero when no slab matches the gross" do
+      expect(described_class.slab([ { "from" => 1000, "to" => nil, "amount" => 200 } ], BigDecimal(500))).to eq(0)
     end
   end
 
@@ -95,6 +101,15 @@ RSpec.describe "Statutory calculators" do
       pre_cess = ->(r) { r.slab_tax - r.rebate + r.surcharge }
       expect(pre_cess.call(above) - pre_cess.call(at_limit)).to be <= 10_000
       expect(above.surcharge).to be_positive
+    end
+
+    it "applies the higher surcharge band above ₹1 crore with relief from the previous band" do
+      at_limit = described_class.call(taxable_income: 10_000_000, regime: "new", rules:)
+      above = described_class.call(taxable_income: 10_010_000, regime: "new", rules:)
+      pre_cess = ->(r) { r.slab_tax - r.rebate + r.surcharge }
+      expect(at_limit.surcharge).to eq((at_limit.slab_tax * 0.10).round)
+      expect(pre_cess.call(above) - pre_cess.call(at_limit)).to be <= 10_000
+      expect(above.trace).to include(a_string_starting_with("Surcharge"))
     end
   end
 end

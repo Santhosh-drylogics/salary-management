@@ -93,4 +93,64 @@ RSpec.describe Payroll::Calculator do
     annual = Payroll::Statutory::IncomeTax.call(taxable_income: ytd[:taxable] - 75_000, regime: "new", rules:).total
     expect((total_tds - annual).abs).to be <= 1
   end
+
+  describe "edge cases" do
+    it "pays arrears as taxable earnings outside ESI and records them in the snapshot" do
+      r = calc(arrears: [ { label: "March arrears", amount: "5000.4" } ])
+      arrear = r.line("ARREARS_1")
+      expect([ arrear.name, arrear.amount, arrear.taxable, arrear.esi_wage, arrear.display_order ]).to eq([ "March arrears", 5000, true, false, 400 ])
+      expect(r.gross).to eq(96_276 + 5000)
+      expect(r.snapshot[:arrears]).to eq([ { label: "March arrears", amount: "5000.4" } ])
+      expect(r.snapshot[:regular_earnings].keys).to eq(%w[BASIC HRA CONV SPECIAL])
+    end
+
+    it "accrues no gratuity when the structure has none" do
+      no_gratuity = Payroll::Rules.new(PayrollFixtures.rules_params.merge("gratuity" => { "rate" => 0 }))
+      plain = Payroll::Breakdown.call(structure: PayrollFixtures.engine_structure, annual_ctc: 1_200_000, rules: no_gratuity)
+      r = calc(segments: [ { from: Date.new(2026, 4, 1), to: nil, breakdown: plain, compensation_id: 1 } ])
+      expect(r.line("GRATUITY")).to be_nil
+      expect(r.employer_cost).to eq(r.gross + r.amount("PF_ER"))
+    end
+
+    it "refuses deductions above gross pay" do
+      expect { calc(one_offs: [ { "label" => "Recovery", "kind" => "deduction", "amount" => 500_000 } ]) }
+        .to raise_error(Payroll::Error, /Deductions \(.+\) exceed gross pay/)
+    end
+
+    it "prorates a part month on a fixed 30-day basis" do
+      rules30 = Payroll::Rules.new(PayrollFixtures.rules_params.deep_merge("proration" => { "basis" => "fixed_30" }))
+      r = calc(period: Date.new(2026, 7, 1), rules: rules30, employee: employee.merge(date_of_joining: Date.new(2026, 7, 22)),
+               segments: [ { from: Date.new(2026, 7, 22), to: nil, breakdown:, compensation_id: 1 } ])
+      expect(r.paid_days).to eq(10) # 10 of 31 July days, out of 30
+      expect(r.amount("BASIC")).to eq(13_333)
+    end
+
+    it "needs an approved compensation covering the month" do
+      expect { calc(segments: []) }.to raise_error(Payroll::Error, "No approved compensation in force during this month")
+      leaver = employee.merge(date_of_leaving: Date.new(2026, 4, 10))
+      late = [ { from: Date.new(2026, 4, 20), to: nil, breakdown:, compensation_id: 1 } ]
+      expect { calc(employee: leaver, segments: late) }.to raise_error(Payroll::Error, /No approved compensation/)
+    end
+
+    it "leaves employed days without a compensation unpaid" do
+      r = calc(segments: [ { from: Date.new(2026, 4, 16), to: nil, breakdown:, compensation_id: 1 } ])
+      expect(r.amount("BASIC")).to eq(20_000)
+      expect(r.trace).to include("15 employed day(s) not covered by an approved compensation are unpaid")
+    end
+
+    it "pays components that don't prorate on LOP for the days covered" do
+      structure = PayrollFixtures.engine_structure
+      structure[:components][2][:component] = structure[:components][2][:component].merge(prorate_on_lop: false)
+      fixed_conv = Payroll::Breakdown.call(structure:, annual_ctc: 1_200_000, rules:)
+      r = calc(lop_days: 10, segments: [ { from: Date.new(2026, 4, 1), to: nil, breakdown: fixed_conv, compensation_id: 1 } ])
+      expect(r.amount("CONV")).to eq(1600)
+      expect(r.amount("BASIC")).to eq(26_667)
+    end
+
+    it "uses the declaration's regime and stops projecting at the leaving month" do
+      r = calc(period: Date.new(2026, 6, 1), employee: employee.merge(date_of_leaving: Date.new(2026, 9, 15)),
+               declaration: { "regime" => "old" })
+      expect(r.snapshot[:tax]).to include(regime: "old", months_remaining: 4)
+    end
+  end
 end
