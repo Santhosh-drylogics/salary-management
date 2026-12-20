@@ -62,7 +62,6 @@ RSpec.describe Exports::BulkBreakdown do
   end
 
   it "lists employees by employee code" do
-    pending "find_each ignores .order(:employee_code) and walks by primary key (app bug)"
     employee("E000", "Zed").tap { |e| create(:compensation, :approved, employee: e) }
     expect(sheet_rows(xlsx_book(call("xlsx").data).sheet("Index"))[2][0]).to eq("E000")
   end

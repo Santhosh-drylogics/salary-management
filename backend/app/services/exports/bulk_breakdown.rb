@@ -22,7 +22,9 @@ module Exports
     def call
       items = []
       skipped = []
-      @employees.find_each do |employee|
+      # Not find_each: it walks by primary key and would drop the employee-code order.
+      # Every statement is held in memory for the file anyway.
+      @employees.each do |employee|
         comp = employee.current_compensation
         if comp&.salary_structure.nil?
           skipped << [ employee, comp ? "no salary structure" : "no approved compensation" ]
