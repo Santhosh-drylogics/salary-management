@@ -7,6 +7,19 @@ RSpec.describe "Payroll settings: components, structures, rule sets, declaration
   let(:hr_admin) { create(:user, :hr_admin) }
   let(:super_admin) { create(:user, :super_admin) }
 
+  describe "reference data" do
+    it "serves the Indian state list to any signed-in user, without an audit entry" do
+      auditor = create(:user, :auditor)
+      expect { get "/api/v1/reference/indian_states", headers: auth_headers(auditor) }.not_to change(AuditLog, :count)
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]).to include("code" => "KA", "name" => "Karnataka")
+      expect(json["data"].size).to eq(India::STATES.size)
+
+      get "/api/v1/reference/indian_states"
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe "salary structures" do
     let(:rules) do
       [ { salary_component_id: PayrollFixtures.component("BASIC").id, calc_type: "percent_of_ctc", value: 50 },

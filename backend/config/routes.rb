@@ -8,6 +8,7 @@ Rails.application.routes.draw do
         delete :all, action: :destroy_all
       end
       resource :me, only: :show, controller: :me
+      get "reference/indian_states", to: "reference#indian_states"
       resource :dashboard, only: :show, controller: :dashboard
 
       resources :employees do

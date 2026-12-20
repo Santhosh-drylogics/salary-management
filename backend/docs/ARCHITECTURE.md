@@ -82,6 +82,7 @@ Sign-in is rate-limited to 5 attempts a minute per IP (the 6th gets 429).
 | Method & path | Permission |
 |---|---|
 | `POST /session`, `DELETE /session`, `DELETE /session/all`, `GET /me` | public / authenticated |
+| `GET /reference/indian_states` | authenticated (public reference data, not audited) |
 | `GET /dashboard` | `employees.read` (+ payroll totals, pending approvals, latest run by permission) |
 | `GET/POST/PATCH/DELETE /employees`, `GET /employees/export` (CSV) | `employees.*` (scoped); PAN/bank unmasked with `employees.pii.read` |
 | `GET /employees/:id/breakdown(.xlsx/.pdf)`, `GET /employees/:id/breakdown/preview` | `salaries.read` / `salaries.create` |
