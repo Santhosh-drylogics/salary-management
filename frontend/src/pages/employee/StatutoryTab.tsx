@@ -20,7 +20,8 @@ import { api } from '../../api/client'
 import { Can } from '../../components/Can'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Label } from '../../components/Label'
-import { INDIAN_STATES, type Employee, type EmployeeStatutory, type TaxRegime } from '../../types'
+import { useIndianStates } from '../../hooks/useIndianStates'
+import type { Employee, EmployeeStatutory, TaxRegime } from '../../types'
 import { formatDate } from '../../utils/format'
 import { Fact } from './Fact'
 import { fieldProps, parseFormError, type FieldErrors } from './formErrors'
@@ -42,9 +43,10 @@ function Masked({ children, masked }: { children: ReactNode; masked: boolean }) 
 
 export function StatutoryTab({ employee, onSaved }: { employee: Employee; onSaved: () => void }) {
   const [editing, setEditing] = useState(false)
+  const { nameOf } = useIndianStates()
   const s = employee.statutory
   if (!s) return null
-  const stateName = s.work_state ? (s.work_state_name ?? INDIAN_STATES[s.work_state] ?? s.work_state) : '—'
+  const stateName = s.work_state ? (s.work_state_name ?? nameOf(s.work_state)) : '—'
 
   return (
     <Card>
@@ -101,6 +103,7 @@ function StatutoryDialog({ employee, statutory: s, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
+  const { states } = useIndianStates()
   // Masked values are never pre-filled (and so never sent back).
   const initial: Form = {
     date_of_joining: s.date_of_joining ?? '',
@@ -167,7 +170,7 @@ function StatutoryDialog({ employee, statutory: s, onClose, onSaved }: {
           <TextField select label="Work state" value={form.work_state} onChange={(e) => set('work_state', e.target.value)}
             {...fieldProps(fields, 'work_state', 'Decides Professional Tax')}>
             <MenuItem value=""><em>Not set</em></MenuItem>
-            {Object.entries(INDIAN_STATES).map(([code, name]) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
+            {states.map(({ code, name }) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
           </TextField>
           <TextField label="Bank account number" value={form.bank_account_number} onChange={(e) => set('bank_account_number', e.target.value)}
             placeholder={s.pii_masked ? (s.bank_account_number ?? '') : undefined} slotProps={{ inputLabel: { shrink: true } }}

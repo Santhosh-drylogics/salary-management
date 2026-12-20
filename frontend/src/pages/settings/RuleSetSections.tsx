@@ -24,7 +24,7 @@ import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useState, type ReactNode } from 'react'
-import { INDIAN_STATES } from '../../types'
+import { useIndianStates } from '../../hooks/useIndianStates'
 import { useRuleSetEditor } from './ruleSetContext'
 import { getAt, hasErrorUnder, MONTHS, pointer, type CategoryParams, type PtState } from './ruleSetParams'
 
@@ -234,9 +234,10 @@ export function ContributionsSection() {
 
 export function ProfessionalTaxSection() {
   const { params, set, readOnly } = useRuleSetEditor()
+  const { states } = useIndianStates()
   const pt = params.professional_tax ?? {}
   const codes = Object.keys(pt).sort()
-  const available = Object.keys(INDIAN_STATES).filter((c) => !(c in pt))
+  const available = states.filter(({ code }) => !(code in pt))
   const [adding, setAdding] = useState('')
 
   return (
@@ -247,7 +248,7 @@ export function ProfessionalTaxSection() {
       {!readOnly && (
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <TextField select size="small" label="Add state" value={adding} onChange={(e) => setAdding(e.target.value)} sx={{ minWidth: 260 }}>
-            {available.map((c) => <MenuItem key={c} value={c}>{INDIAN_STATES[c]} ({c})</MenuItem>)}
+            {available.map(({ code, name }) => <MenuItem key={code} value={code}>{name} ({code})</MenuItem>)}
           </TextField>
           <Button
             variant="outlined" color="inherit" startIcon={<AddOutlined />} disabled={!adding}
@@ -266,6 +267,7 @@ export function ProfessionalTaxSection() {
 
 function PtStateEditor({ code, state }: { code: string; state: PtState }) {
   const { set, readOnly, errors } = useRuleSetEditor()
+  const { nameOf } = useIndianStates()
   const base = pointer('professional_tax', code)
   const months = state.deduct_in_months ?? []
 
@@ -284,7 +286,7 @@ function PtStateEditor({ code, state }: { code: string; state: PtState }) {
   return (
     <Box sx={{ p: 2.5, borderRadius: 1.5, border: 1, borderColor: hasErrorUnder(errors, base) ? 'error.main' : 'divider' }}>
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
-        <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>{INDIAN_STATES[code] ?? code} <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>({code})</Typography></Typography>
+        <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>{nameOf(code)} <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>({code})</Typography></Typography>
         <TextField
           select size="small" label="Frequency" value={state.frequency} disabled={readOnly} sx={{ minWidth: 180 }}
           onChange={(e) => setFrequency(e.target.value as PtState['frequency'])}
@@ -293,7 +295,7 @@ function PtStateEditor({ code, state }: { code: string; state: PtState }) {
           <MenuItem value="half_yearly">Half-yearly</MenuItem>
         </TextField>
         {!readOnly && (
-          <Tooltip title={`Remove ${INDIAN_STATES[code] ?? code}`}>
+          <Tooltip title={`Remove ${nameOf(code)}`}>
             <IconButton aria-label={`Remove state ${code}`} color="error" onClick={() => set(base, undefined)}><DeleteOutlined /></IconButton>
           </Tooltip>
         )}

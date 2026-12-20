@@ -28,7 +28,8 @@ import { Label } from '../../components/Label'
 import { PageHeader } from '../../components/PageHeader'
 import { StatementView } from '../../components/StatementView'
 import { useApi } from '../../hooks/useApi'
-import { INDIAN_STATES, type CalcType, type SalaryComponent, type SalaryStructure, type Statement, type TaxRegime } from '../../types'
+import { useIndianStates } from '../../hooks/useIndianStates'
+import type { CalcType, SalaryComponent, SalaryStructure, Statement, TaxRegime } from '../../types'
 import { errorMessages } from './apiErrors'
 
 const CALC_TYPES: { value: CalcType; label: string }[] = [
@@ -400,6 +401,7 @@ interface PreviewResult {
 function PreviewCard({ draft }: { draft: Draft }) {
   const [ctc, setCtc] = useState('1200000')
   const [workState, setWorkState] = useState('KA')
+  const { states } = useIndianStates()
   const [regime, setRegime] = useState<TaxRegime>('new')
   const [result, setResult] = useState<PreviewResult>({ key: '', statement: null, errors: [] })
 
@@ -451,7 +453,7 @@ function PreviewCard({ draft }: { draft: Draft }) {
           </Grid>
           <Grid size={{ xs: 6, sm: 4 }}>
             <TextField select size="small" label="Work state" fullWidth value={workState} onChange={(e) => setWorkState(e.target.value)}>
-              {Object.entries(INDIAN_STATES).map(([code, name]) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
+              {states.map(({ code, name }) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
             </TextField>
           </Grid>
           <Grid size={{ xs: 6, sm: 3 }}>
