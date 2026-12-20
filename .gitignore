@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/backups
+.pnpm-store/
+.claude/
+.env
+.env.*
+*.log
+.DS_Store
