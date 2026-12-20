@@ -2058,7 +2058,7 @@ CREATE INDEX index_access_scopes_on_user_id ON public.access_scopes USING btree 
 -- Name: index_access_scopes_uniqueness; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_access_scopes_uniqueness ON public.access_scopes USING btree (user_id, scope_type, department_id, country_code);
+CREATE UNIQUE INDEX index_access_scopes_uniqueness ON public.access_scopes USING btree (user_id, scope_type, department_id, country_code) NULLS NOT DISTINCT;
 
 
 --
@@ -3126,6 +3126,7 @@ ALTER TABLE ONLY public.payroll_runs
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261220120000'),
 ('20261219161351'),
 ('20261219000015'),
 ('20261219000014'),

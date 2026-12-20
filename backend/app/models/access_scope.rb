@@ -10,6 +10,8 @@ class AccessScope < ApplicationRecord
 
   validates :department, presence: true, if: :department?
   validates :country_code, presence: true, format: { with: /\A[A-Z]{2}\z/ }, if: :country?
+  validates :department_id, uniqueness: { scope: :user_id }, if: :department?
+  validates :country_code, uniqueness: { scope: :user_id }, if: :country?
   validate :target_matches_type
 
   private

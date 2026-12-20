@@ -57,4 +57,29 @@ RSpec.describe AccessScope do
       described_class.new(user:, scope_type: :country, country_code: "IN", department:).save!(validate: false)
     end.to raise_error(ActiveRecord::StatementInvalid, /access_scopes_target_matches_type/)
   end
+
+  describe "uniqueness per user" do
+    it "rejects the same department twice for one user" do
+      described_class.create!(user:, scope_type: :department, department:)
+      dup = described_class.new(user:, scope_type: :department, department:)
+      expect(dup).not_to be_valid
+      expect(dup.errors[:department_id]).to include("has already been taken")
+    end
+
+    it "rejects the same country twice for one user" do
+      described_class.create!(user:, scope_type: :country, country_code: "IN")
+      expect(described_class.new(user:, scope_type: :country, country_code: "in")).not_to be_valid
+    end
+
+    it "lets different users hold the same scope" do
+      described_class.create!(user:, scope_type: :country, country_code: "IN")
+      expect(described_class.new(user: create(:user), scope_type: :country, country_code: "IN")).to be_valid
+    end
+
+    it "is enforced by the database too, although one target column is always NULL" do
+      row = { user_id: user.id, scope_type: "country", country_code: "IN", created_at: Time.current, updated_at: Time.current }
+      described_class.insert_all!([ row ])
+      expect { described_class.insert_all!([ row ]) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
 end
