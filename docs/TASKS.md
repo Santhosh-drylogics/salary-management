@@ -21,6 +21,8 @@ server; `bin/check` is the quality gate.
 | 3 ✅ Statutory | BE-3.1 – 3.12 | FE-3.1 – 3.3 | Breakdown with PF / ESI / PT / TDS and net pay; FY settings; declarations |
 | 4 ✅ Payroll | BE-4.1 – 4.9 | FE-4.1 – 4.6 | Monthly runs, Finance approval and lock, **payroll register Excel** |
 | 5 ◐ Go-live | BE-5.1 – 5.5 | FE-5.1 – 5.2 | Data imported from Excel, parallel run reconciled, backups |
+| 6 ✅ Unit coverage | BE-6.1 – 6.7 | – | Unit suite alone at 100% lines and branches; 7 bugs found and fixed |
+| 7 ☐ DRY refactor | BE-7.1 – 7.5 | FE-7.1 – 7.4 | None by design: same behaviour, less repeated code (see below) |
 
 ## Status (2026-12-19)
 

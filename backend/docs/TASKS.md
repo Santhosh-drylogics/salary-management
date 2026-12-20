@@ -111,3 +111,23 @@ year; duplicate access scopes allowed (NULLs distinct in the unique index); run 
 export-job refusal message; double space in an import error. Noted, not changed: `PUT /users/:id/access_scopes` with an
 empty list is a 400, so a user's last scope can't be removed through it.
 
+## Phase 7: DRY refactor
+
+Goal: remove the copy-paste the 2026-12-20 duplication review found, **with no change in behaviour**. Every API
+response, status code, audit entry and permission check stays the same; the Phase 6 suites (unit at 100% lines and
+branches, plus request specs) are the safety net and must stay green after each task. One commit per task.
+
+Review method: a scan for blocks of ≥ 8 lines that match once identifiers, strings and numbers are normalised,
+then each hit checked by hand. No exact copies were found in `app/`.
+
+| ID | Task | Size | Depends | Acceptance |
+|---|---|---|---|---|
+| ☐ BE-7.1 | `Api::V1::ReferenceCrud` concern for the plain reference-data controllers (departments, designations, salary components): index/show/create/update/destroy, audit `<model>.<action>` entries, `destroy` refusal as 422. Each controller declares only its model, permitted params and any extra actions. | M | – | The three controllers shrink to their differences (~150 → ~60 lines in all); their controller and request specs pass unchanged |
+| ☐ BE-7.2 | `ReferenceDataPolicy` base: `index?` = `employees.read` or the manage permission, writes = the manage permission. `DepartmentPolicy` and `DesignationPolicy` become two-line subclasses naming their permission. | S | – | Policy specs pass unchanged; the permission matrix is untouched |
+| ☐ BE-7.3 | `Api::V1::Pagination` concern: `paginate(relation, default_per_page:)` reads and clamps `page`/`per_page` and returns the page plus `meta: { page, per_page, total }`; one `MAX_PER_PAGE` (100) in place of four. Used by employees, audit logs, payroll entries and payroll inputs. | S | – | Same `meta` shape and clamping (specs for `per_page=0`, `per_page=500`, `page=0`) |
+| ☐ BE-7.4 | `ApplicationService#authorize_locked!(actor, record, query, action:)`: check, `lock!` inside the caller's transaction, check again. Used by compensation approve, payroll-run approve and payroll-run compute. | S | – | The "refused under the row lock" specs pass unchanged |
+| ☐ BE-7.5 | `GET /api/v1/reference/indian_states` (any signed-in user; public data, no audit), served from `India::STATES`, so the frontend can drop its copy (FE-7.3). | S | – | Request and controller specs; returns code → name in the backend's order |
+
+**Not changed, on purpose:** services keep their own `initialize`/`call` shape (similar, not duplicated); the
+`App.tsx` route list and the type definitions are declarations, not logic.
+

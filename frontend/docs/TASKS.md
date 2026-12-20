@@ -64,3 +64,16 @@ Finance approval and lock, breakdown with Excel and PDF downloads, structure edi
 |---|---|---|---|---|
 | ◐ FE-5.1 | Accessibility and usability pass (keyboard, focus, contrast, empty and loading states) | M | Phase 4 | No critical issues in an audit **Partly:** labelled controls, keyboard-operable upload and menus, empty and loading states, an error boundary per page. A formal audit is still to do. |
 | ◐ FE-5.2 | In-app help text for HR and Finance; user-guide screenshots | S | Phase 4 | Reviewed by HR **Partly:** page subtitles, inline hints (maker-checker, recompute, unverified statutory values, masking). User-guide screenshots still to do. |
+
+## Phase 7: DRY refactor
+
+Same goal and rule as the backend's Phase 7 ([../../backend/docs/TASKS.md](../../backend/docs/TASKS.md)): less
+repeated code, **no visible change**. `pnpm check` (tests, lint, types, build) must stay green after each task.
+
+| ID | Task | Size | Depends | Acceptance |
+|---|---|---|---|---|
+| ☐ FE-7.1 | `useServerPagination(pageSize)` hook in `src/hooks`: the DataGrid `paginationModel`, `page`/`per_page` query params and `resetPage()` for filter changes. Used by the Employees, Audit log and payroll Entries tables. | S | – | Hook tests (reset on filter change, 1-based `page` sent to the API); the three tables behave as before |
+| ☐ FE-7.2 | `StateSelect` component (Indian work-state dropdown with optional "Not set"), used by Add employee and the Statutory tab, and anywhere else the list is rendered as a select. | S | FE-7.3 | One definition of the dropdown; existing form tests pass |
+| ☐ FE-7.3 | Load the state list from `GET /reference/indian_states` (BE-7.5) once per session through a small cached hook; remove `INDIAN_STATES` from `types.ts`. The 4 places that show or pick a state use it. | S | BE-7.5 | No hard-coded state list left in `src/`; while the list loads, the state code is shown in place of its name |
+| ☐ FE-7.4 | Re-run the duplication scan on `src/` and record the result in ARCHITECTURE.md | S | FE-7.1 – 7.3 | No repeated block of ≥ 10 normalised lines outside routes and types |
+
