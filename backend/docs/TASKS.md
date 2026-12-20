@@ -99,7 +99,7 @@ controllers, jobs; test DB for models and services); the **unit suite alone** is
 | ☑ BE-6.2 | Controller specs for all `Api::V1` controllers and `HealthController` (stubbed auth, policies, services) | L | BE-6.1 | Every action: success, 422 and not-found paths; `app/controllers` 100% lines |
 | ☐ BE-6.3 | Service specs: payroll runs, exports, breakdowns | L | BE-6.1 | `app/services/{payroll_runs,exports,breakdowns}` 100% lines |
 | ☑ BE-6.4 | Service specs: compensations, employees, imports, structures, statutory rule sets, tax declarations, audit logger, dashboard, settings | L | BE-6.1 | Remaining `app/services` 100% lines |
-| ☐ BE-6.5 | Pure policy specs (rewrite the DB-backed ones), serializer specs, job specs | M | BE-6.1 | `app/policies`, `app/serializers`, `app/jobs` 100% lines with zero SQL |
+| ☑ BE-6.5 | Pure policy specs (rewrite the DB-backed ones), serializer specs, job specs | M | BE-6.1 | `app/policies`, `app/serializers`, `app/jobs` 100% lines with zero SQL |
 | ☑ BE-6.6 | Model and domain gaps | M | BE-6.1 | `app/models`, `app/domain` 100% lines |
 | ☐ BE-6.7 | Gate on: 100% lines / ≥ 90% branches; docs and counts updated | S | BE-6.2–6.6 | `bin/ci` green with the gate enforced |
 
