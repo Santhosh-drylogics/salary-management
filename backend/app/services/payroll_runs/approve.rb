@@ -10,10 +10,7 @@ module PayrollRuns
     end
 
     def call
-      authorize!(@actor, @run, :approve?, action: "payroll_run.approve")
-      PayrollRun.transaction do
-        @run.lock!
-        authorize!(@actor, @run, :approve?, action: "payroll_run.approve")
+      authorize_locked!(@actor, @run, :approve?, action: "payroll_run.approve") do
         raise Invalid, "#{@run.error_count} employee(s) have errors; fix them and recompute first" if @run.error_count.positive?
         raise Invalid, "Inputs changed after the last computation; recompute first" if @run.needs_recompute?
         raise Invalid, "The run has no entries" if @run.computed_count.zero?

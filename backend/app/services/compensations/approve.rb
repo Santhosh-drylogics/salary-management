@@ -8,11 +8,7 @@ module Compensations
     end
 
     def call
-      authorize!(@actor, @compensation, :approve?, action: "compensation.approve")
-
-      Compensation.transaction do
-        @compensation.lock!
-        authorize!(@actor, @compensation, :approve?, action: "compensation.approve") # re-check after lock
+      authorize_locked!(@actor, @compensation, :approve?, action: "compensation.approve") do
         @compensation.update!(status: :approved, approved_by: @actor, approved_at: Time.current)
         AuditLogger.log(action: "compensation.approve", actor: @actor, resource: @compensation,
                         metadata: { annual_ctc: @compensation.annual_ctc.to_s, currency: @compensation.currency,

@@ -10,10 +10,7 @@ module PayrollRuns
     end
 
     def call
-      authorize!(@actor, @run, :compute?, action: "payroll_run.compute")
-      PayrollRun.transaction do
-        @run.lock!
-        authorize!(@actor, @run, :compute?, action: "payroll_run.compute")
+      authorize_locked!(@actor, @run, :compute?, action: "payroll_run.compute") do
         @run.update!(status: :computing, prepared_by: @actor, needs_recompute: false, computed_count: 0, error_count: 0,
                      total_employees: 0, computed_at: nil)
         AuditLogger.log(action: "payroll_run.compute", actor: @actor, resource: @run, metadata: { period: @run.period.to_s })
