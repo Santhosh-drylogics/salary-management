@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Local quality gate for both apps (there is no CI server: run this before
+# considering a task done).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+echo "== Backend: bin/ci =="
+(cd "$ROOT/backend" && bin/ci)
+
+echo
+echo "== Frontend: pnpm check =="
+(cd "$ROOT/frontend" && pnpm check)
+
+echo
+echo "All checks passed."

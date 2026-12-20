@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Restore a backup made by bin/backup into a (new or existing) database:
+#   bin/restore backups/<timestamp>            → restores into salary_assessment_development
+#   DB_NAME=restore_drill SKIP_STORAGE=1 bin/restore backups/<timestamp>   (drill: leaves backend/storage alone)
+# The target database is dropped and recreated: stop bin/dev first.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="${1:?usage: bin/restore backups/<timestamp>}"
+DB="${DB_NAME:-salary_assessment_development}"
+conn=(${DB_HOST:+-h "$DB_HOST"} ${DB_PORT:+-p "$DB_PORT"} ${DB_USERNAME:+-U "$DB_USERNAME"})
+( cd "$SRC" && sha256sum -c SHA256SUMS )
+what="database '$DB'"; [[ "${SKIP_STORAGE:-0}" == "1" ]] || what="$what and backend/storage"
+read -r -p "This replaces $what. Continue? [y/N] " answer
+[[ "$answer" == "y" || "$answer" == "Y" ]] || { echo "Aborted."; exit 1; }
+dropdb --if-exists "${conn[@]}" "$DB"
+createdb "${conn[@]}" "$DB"
+pg_restore --no-owner "${conn[@]}" -d "$DB" "$SRC/db.dump"
+if [[ "${SKIP_STORAGE:-0}" != "1" ]]; then
+  rm -rf "$ROOT/backend/storage"
+  tar -xzf "$SRC/storage.tar.gz" -C "$ROOT/backend"
+fi
+echo "Restored $SRC into $DB"

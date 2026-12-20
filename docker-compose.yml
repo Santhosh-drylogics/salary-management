@@ -1,0 +1,84 @@
+# Local development stack: Postgres + Rails API + Solid Queue worker + Vite SPA.
+#   docker compose up --build        → http://localhost:5173
+#   docker compose run --rm -e RAILS_ENV=test backend bash -c "bin/rails db:prepare && bundle exec rspec"
+#   docker compose run --rm frontend pnpm test
+name: salary-assessment
+
+x-db-env: &db-env
+  SKIP_SCHEMA_DUMP: "1" # keep the shared db/structure.sql in the local PostgreSQL format
+  DB_HOST: db
+  DB_USERNAME: postgres
+  DB_PASSWORD: postgres
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432" # 5433 on the host to avoid clashing with a local Postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      <<: *db-env
+      RAILS_ENV: development
+      CORS_ORIGINS: http://localhost:5173
+      ALLOWED_HOSTS: backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      # Keep container-only dirs off the host bind mount.
+      - /app/vendor
+      - backend-tmp:/app/tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    # Healthy once migrations and seeds are done and Puma answers /up.
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/up')).is_a?(Net::HTTPSuccess)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  worker:
+    build: ./backend
+    command: bin/jobs
+    environment:
+      <<: *db-env
+      RAILS_ENV: development
+    volumes:
+      - ./backend:/app
+      - /app/vendor
+      - backend-tmp:/app/tmp
+    # Wait for the backend to finish migrating, or the worker finds no queue tables.
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # use the image's node_modules, not the host's
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  backend-tmp:

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# One-time / idempotent local setup for both apps.
+#   bin/setup            install deps, create + migrate + seed the database
+#   bin/setup --reset    also drop and re-seed the database
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+echo "== Backend =="
+cd "$ROOT/backend"
+# Install gems inside the project when the system gem dir isn't writable.
+bundle config set --local path vendor/bundle >/dev/null
+bin/setup --skip-server "$@"
+
+echo
+echo "== Frontend =="
+cd "$ROOT/frontend"
+pnpm install --frozen-lockfile
+
+echo
+echo "Done. Start both apps with: bin/dev"

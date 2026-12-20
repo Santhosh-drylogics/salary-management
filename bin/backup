@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Back up the database and generated files:
+#   bin/backup                → backups/<timestamp>/{db.dump,storage.tar.gz}
+# Restore with bin/restore backups/<timestamp>.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DB="${DB_NAME:-salary_assessment_development}"
+DEST="$ROOT/backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$DEST"
+pg_dump --format=custom --no-owner ${DB_HOST:+-h "$DB_HOST"} ${DB_PORT:+-p "$DB_PORT"} ${DB_USERNAME:+-U "$DB_USERNAME"} \
+  -f "$DEST/db.dump" "$DB"
+tar -czf "$DEST/storage.tar.gz" -C "$ROOT/backend" storage
+( cd "$DEST" && sha256sum db.dump storage.tar.gz > SHA256SUMS )
+echo "Backup written to $DEST"
