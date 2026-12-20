@@ -6,10 +6,15 @@ TDS, monthly payroll runs with Finance approval and locking, and the **payroll r
 controlled by roles, designations and department/country scopes.
 See the [Docs](#docs) table below for architecture, roadmap and tasks.
 
+![Product tour: from a payroll spreadsheet to computing, approving and exporting payroll in the app](docs/media/product-tour.gif)
+
+*A 44-second product tour, made with an AI animation tool from the app's real screens and demo data.*
+
 ## For reviewers
 
 | Start here | What it shows |
 |---|---|
+| [docs/media/product-tour.gif](docs/media/product-tour.gif) | A 44-second tour: payroll in Excel, then the month in the app from computing to approval, exports and access control |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | The original brief, the questions asked and the answers given, and what's out of scope and why |
 | [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) | How it was built with AI tools: method, the prompts, who decided what, how output was checked, and how the commit history was made |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The system as built, with its decision log |

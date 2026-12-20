@@ -11,7 +11,7 @@ wrong. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md). Trade-offs: [TRADEOFFS_
 | **Claude Code** (Anthropic's agentic coding CLI) with **Claude Opus** | Planning, asking clarifying questions, writing code, tests and docs, running commands, git |
 | **Sub-agents** in Claude Code | Parallel work on independent parts, such as writing unit specs for six areas at once in Phase 6, each against its own test database |
 | **agent-browser** (a browser-automation skill) | Signing in as each demo user and checking the real UI: menus, buttons, dropdowns, the 403 page |
-| **Claude artifacts** | A short product-tour video of the app (not stored in this repo) |
+| **Claude artifacts** | A 44-second product-tour video of the app, made with an animation artifact and exported as [docs/media/product-tour.gif](media/product-tour.gif) |
 | `bin/check`, RSpec, Vitest, RuboCop, Brakeman, SimpleCov | The checks every AI change had to pass |
 
 ## 2. Working method
@@ -85,7 +85,8 @@ questions are summarised in [REQUIREMENTS.md](REQUIREMENTS.md) §4 rather than r
 8. "See the dashboard in the picture and improve the dashboard more", followed by a link to Zoho Payroll India's
    product page as the reference: "see this link"
 9. "I think left side menu can be converted to expandable where side menus can appear inside main menu"
-10. "Can you create a video of our application?" → "I am going to give this for my interview selection."
+10. "Can you create a video of our application?" → "I am going to give this for my interview selection." Result:
+    [docs/media/product-tour.gif](media/product-tour.gif)
 
 ### Version control
 
