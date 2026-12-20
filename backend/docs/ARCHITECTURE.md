@@ -66,6 +66,14 @@ Jobs ─▶ Service ─▶ Domain (pure) ─▶ insert_all (idempotent per run/e
   4. Write a request spec covering 401, 403 and 404 (out of scope).
   5. Add an audit entry.
   6. Add the route to the frontend's `src/api` types.
+- **Reuse before you copy:** plain reference-data CRUD includes `Api::V1::ReferenceCrud`; paginated lists call
+  `paginate` (`Api::V1::Pagination`); reference-data policies subclass `ReferenceDataPolicy`; a service that must
+  re-check under a row lock uses `authorize_locked!`. Lists the frontend needs (such as Indian states) are served
+  from `/reference/*` rather than copied.
+- **Duplication review (Phase 7, 2026-12-20):** a scan for blocks of ≥ 8 lines that match once identifiers, strings
+  and numbers are normalised went from 11 file groups to 5. What remains is idiom, kept on purpose: "find, authorize,
+  call the service" in member actions, service `initialize` boilerplate, and the permission lists in
+  `AccessControl::Matrix`.
 - **New permission:** update `AccessControl::Matrix`, run `bin/rails db:seed`, update the matrix spec and
   `frontend/src/types.ts`.
 

@@ -99,6 +99,12 @@ src/
 5. **Large lists are paginated on the server** (5,000+ employees). No loading everything client-side.
 6. **Long-running work** (payroll compute, bulk exports) is async: request it, poll its status, then download.
 7. **Accessibility:** label every input, use real `<button>`s, and make sure every action works with the keyboard.
+8. **Reuse before you copy:** server-paged tables use `useServerPagination`; a work-state picker is `<StateSelect>`;
+   reference lists the backend owns (such as Indian states) are loaded from `/reference/*`, never copied into `src/`.
+
+**Duplication review (Phase 7, 2026-12-20).** A scan for blocks of ≥ 10 lines that match once identifiers, strings,
+numbers and imports are normalised finds only declarations: the route list in `App.tsx`, the type definitions, and
+the form-state setup each dialog needs (`form`/`error`/`fields`). They are left as they are on purpose.
 
 ## Pages
 
