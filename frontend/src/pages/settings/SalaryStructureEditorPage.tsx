@@ -26,9 +26,9 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Label } from '../../components/Label'
 import { PageHeader } from '../../components/PageHeader'
+import { StateSelect } from '../../components/StateSelect'
 import { StatementView } from '../../components/StatementView'
 import { useApi } from '../../hooks/useApi'
-import { useIndianStates } from '../../hooks/useIndianStates'
 import type { CalcType, SalaryComponent, SalaryStructure, Statement, TaxRegime } from '../../types'
 import { errorMessages } from './apiErrors'
 
@@ -401,7 +401,6 @@ interface PreviewResult {
 function PreviewCard({ draft }: { draft: Draft }) {
   const [ctc, setCtc] = useState('1200000')
   const [workState, setWorkState] = useState('KA')
-  const { states } = useIndianStates()
   const [regime, setRegime] = useState<TaxRegime>('new')
   const [result, setResult] = useState<PreviewResult>({ key: '', statement: null, errors: [] })
 
@@ -452,9 +451,7 @@ function PreviewCard({ draft }: { draft: Draft }) {
             />
           </Grid>
           <Grid size={{ xs: 6, sm: 4 }}>
-            <TextField select size="small" label="Work state" fullWidth value={workState} onChange={(e) => setWorkState(e.target.value)}>
-              {states.map(({ code, name }) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
-            </TextField>
+            <StateSelect size="small" fullWidth value={workState} onChange={(e) => setWorkState(e.target.value)} />
           </Grid>
           <Grid size={{ xs: 6, sm: 3 }}>
             <TextField select size="small" label="Regime" fullWidth value={regime} onChange={(e) => setRegime(e.target.value as TaxRegime)}>

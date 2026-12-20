@@ -26,8 +26,8 @@ import { ErrorBanner } from '../components/ErrorBanner'
 import { ExportButton } from '../components/ExportButton'
 import { Label } from '../components/Label'
 import { PageHeader } from '../components/PageHeader'
+import { StateSelect } from '../components/StateSelect'
 import { useApi } from '../hooks/useApi'
-import { useIndianStates } from '../hooks/useIndianStates'
 import { useServerPagination } from '../hooks/useServerPagination'
 import type { Department, Designation, Employee, Paged } from '../types'
 import { errorMessage } from '../utils/errors'
@@ -172,7 +172,6 @@ const EMPTY = {
 function EmployeeFormDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: number) => void }) {
   const departments = useApi(() => (open ? api.get<{ data: Department[] }>('/departments') : Promise.resolve(null)), [open])
   const designations = useApi(() => (open ? api.get<{ data: Designation[] }>('/designations') : Promise.resolve(null)), [open])
-  const { states } = useIndianStates()
   const [form, setForm] = useState(EMPTY)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -224,10 +223,7 @@ function EmployeeFormDialog({ open, onClose, onCreated }: { open: boolean; onClo
             <TextField label="Date of joining" type="date" value={form.date_of_joining} onChange={set('date_of_joining')} fullWidth slotProps={{ inputLabel: { shrink: true } }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <TextField select label="Work state" value={form.work_state} onChange={set('work_state')} fullWidth disabled={form.country_code !== 'IN'} helperText="Drives Professional Tax">
-              <MenuItem value="">—</MenuItem>
-              {states.map(({ code, name }) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
-            </TextField>
+            <StateSelect allowEmpty value={form.work_state} onChange={set('work_state')} fullWidth disabled={form.country_code !== 'IN'} helperText="Drives Professional Tax" />
           </Grid>
         </Grid>
       </DialogContent>

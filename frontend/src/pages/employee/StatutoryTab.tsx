@@ -20,6 +20,7 @@ import { api } from '../../api/client'
 import { Can } from '../../components/Can'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Label } from '../../components/Label'
+import { StateSelect } from '../../components/StateSelect'
 import { useIndianStates } from '../../hooks/useIndianStates'
 import type { Employee, EmployeeStatutory, TaxRegime } from '../../types'
 import { formatDate } from '../../utils/format'
@@ -103,7 +104,6 @@ function StatutoryDialog({ employee, statutory: s, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
-  const { states } = useIndianStates()
   // Masked values are never pre-filled (and so never sent back).
   const initial: Form = {
     date_of_joining: s.date_of_joining ?? '',
@@ -167,11 +167,8 @@ function StatutoryDialog({ employee, statutory: s, onClose, onSaved }: {
           <TextField label="UAN (PF)" value={form.uan} onChange={(e) => set('uan', e.target.value)}
             slotProps={{ htmlInput: { maxLength: 12 } }} {...fieldProps(fields, 'uan')} />
           <TextField label="ESI number" value={form.esi_number} onChange={(e) => set('esi_number', e.target.value)} {...fieldProps(fields, 'esi_number')} />
-          <TextField select label="Work state" value={form.work_state} onChange={(e) => set('work_state', e.target.value)}
-            {...fieldProps(fields, 'work_state', 'Decides Professional Tax')}>
-            <MenuItem value=""><em>Not set</em></MenuItem>
-            {states.map(({ code, name }) => <MenuItem key={code} value={code}>{name}</MenuItem>)}
-          </TextField>
+          <StateSelect allowEmpty value={form.work_state} onChange={(e) => set('work_state', e.target.value)}
+            {...fieldProps(fields, 'work_state', 'Decides Professional Tax')} />
           <TextField label="Bank account number" value={form.bank_account_number} onChange={(e) => set('bank_account_number', e.target.value)}
             placeholder={s.pii_masked ? (s.bank_account_number ?? '') : undefined} slotProps={{ inputLabel: { shrink: true } }}
             {...fieldProps(fields, 'bank_account_number', maskedHint)} />
